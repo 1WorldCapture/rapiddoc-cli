@@ -49,11 +49,25 @@ rapiddoc <input> [options]
 | Office | `.docx` `.pptx` `.xlsx` | **Native parsing** (no models, very fast) |
 | Legacy Office | `.doc` `.ppt` `.xls` | Converted to modern format first |
 
-## Platform notes
+## Platform support
 
-- **macOS / Apple Silicon**: works out of the box. RapidDoc auto-detects the CPU and falls back to ONNX Runtime (OpenVINO is skipped automatically — no configuration needed).
-- **Linux x86**: OpenVINO is used for OCR (fastest on CPU); other stages use ONNX Runtime.
-- **No GPU required**: the whole pipeline runs on CPU. There is no CUDA/MPS path.
+| Platform | Supported | Notes |
+|---|---|---|
+| **macOS (Apple Silicon, M-series)** | ✅ | OpenVINO is auto-skipped on ARM; runs on ONNX Runtime. No config needed. |
+| **Linux x86_64** | ✅ | OpenVINO used for OCR (fastest on CPU); other stages use ONNX Runtime. |
+| **Windows x86_64** | ✅ | Same engine selection as Linux x86_64. |
+| **macOS (Intel x86_64)** | ❌ | Not supported. See note below. |
+| **No GPU required** | — | The whole pipeline runs on CPU. There is no CUDA/MPS path. |
+
+### Why not Intel Mac?
+
+This is **not** a limitation of `rapiddoc-cli` itself — it's an upstream constraint:
+the required dependencies `onnxruntime` and `openvino` (2025.1+) **no longer publish
+wheels for macOS x86_64**. As a result `pip install rapiddoc-cli` will fail on Intel
+Macs because the underlying model-inference libraries can't be installed.
+
+Intel Mac users can run `rapiddoc-cli` inside a **Linux container/VM** (e.g. Docker
+with a Linux image, or a Linux cloud VM), where x86_64 wheels are fully supported.
 
 ## How it works
 
